@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Script from "next/script";
-import { Cormorant_Garamond, IBM_Plex_Sans, Geist } from "next/font/google";
+import { Cormorant_Garamond, Geist, IBM_Plex_Sans } from "next/font/google";
 
 import { siteConfig } from "@/lib/site-config";
 
 import "./globals.css";
-import { cn } from "@/lib/utils";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-sans",
+});
 
 const display = Cormorant_Garamond({
   subsets: ["latin"],
@@ -15,7 +18,7 @@ const display = Cormorant_Garamond({
   weight: ["500", "600", "700"],
 });
 
-const body = IBM_Plex_Sans({
+const bodyFont = IBM_Plex_Sans({
   subsets: ["latin"],
   variable: "--font-body",
   weight: ["400", "500", "600", "700"],
@@ -67,9 +70,7 @@ const themeInit = `
   (function() {
     try {
       var saved = localStorage.getItem('witness-theme');
-      var theme = saved === 'light' || saved === 'dark'
-        ? saved
-        : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var theme = saved === 'light' || saved === 'dark' ? saved : 'light';
       document.documentElement.classList.toggle('dark', theme === 'dark');
       document.documentElement.dataset.theme = theme;
     } catch (error) {
@@ -79,10 +80,10 @@ const themeInit = `
   })();
 `;
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={cn("font-sans", geist.variable)}>
-      <body className={`${display.variable} ${body.variable} font-body antialiased`}>
+    <html lang="en" suppressHydrationWarning className={geist.variable}>
+      <body className={`${display.variable} ${bodyFont.variable} font-body antialiased`}>
         <Script id="theme-init" strategy="beforeInteractive">
           {themeInit}
         </Script>

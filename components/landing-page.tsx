@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ArrowRight, CheckCircle2, ChevronRight, Sparkles, Star } from "lucide-react";
 
 import { Container } from "@/components/container";
@@ -9,11 +10,32 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { AvatarCircles } from "@/components/ui/avatar-circles";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Highlighter } from "@/components/ui/highlighter";
 import { ShineBorder } from "@/components/ui/shine-border";
-import { TextHighlight } from "@/components/ui/text-highlight";
 import { WaitlistForm } from "@/components/waitlist-form";
 import { landingContent } from "@/content/landing";
 import { siteConfig } from "@/lib/site-config";
+import { witnessAvatarUrls } from "@/lib/witness-avatars";
+
+function MagicHighlight({
+  children,
+  tone = "gold",
+}: {
+  children: ReactNode;
+  tone?: "gold" | "rose" | "mint";
+}) {
+  const colors = {
+    gold: "rgba(247, 208, 113, 0.92)",
+    rose: "rgba(241, 168, 177, 0.92)",
+    mint: "rgba(138, 212, 188, 0.92)",
+  } as const;
+
+  return (
+    <Highlighter action="highlight" color={colors[tone]} animationDuration={850} iterations={1} padding={5} isView>
+      {children}
+    </Highlighter>
+  );
+}
 
 export function LandingPage() {
   return (
@@ -43,21 +65,23 @@ export function LandingPage() {
 
 function HeaderSection() {
   return (
-    <header className="sticky top-0 z-50 border-b border-white/8 bg-[rgba(247,245,242,0.72)] backdrop-blur-2xl dark:bg-[rgba(10,11,16,0.72)]">
+    <header className="site-header sticky top-0 z-50">
       <Container className="flex h-18 items-center justify-between gap-4 py-4">
         <SmoothScrollLink href="#hero" className="inline-flex items-center gap-3">
           <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border/70 bg-panel text-sm font-semibold shadow-[0_12px_30px_rgba(11,11,14,0.08)]">
             W
           </span>
           <div>
-            <p className="font-display text-[1.35rem] leading-none tracking-[-0.05em]">Witness</p>
-            <p className="text-[10px] uppercase tracking-[0.28em] text-muted">social accountability</p>
+            <p className="font-display text-[1.35rem] leading-none tracking-[-0.05em] text-foreground">Witness</p>
+            <p className="site-header-subtitle text-[10px] uppercase tracking-[0.28em]">
+              social accountability
+            </p>
           </div>
         </SmoothScrollLink>
 
         <nav className="hidden items-center gap-7 lg:flex">
           {landingContent.navItems.map((item) => (
-            <SmoothScrollLink key={item.href} href={item.href} className="text-sm text-muted transition hover:text-foreground">
+            <SmoothScrollLink key={item.href} href={item.href} className="site-header-link text-sm transition">
               {item.label}
             </SmoothScrollLink>
           ))}
@@ -66,7 +90,7 @@ function HeaderSection() {
         <div className="flex items-center gap-3">
           <ThemeToggle />
           <SmoothScrollLink href="#cta">
-            <Button className="rounded-full px-5" size="default">
+            <Button className="rounded-full px-5 shadow-[0_14px_35px_rgba(15,15,18,0.12)]" size="default">
               Join waitlist
             </Button>
           </SmoothScrollLink>
@@ -78,6 +102,7 @@ function HeaderSection() {
 
 function HeroSection() {
   const hero = landingContent.hero;
+  const joinedCount = "1,284+";
 
   return (
     <section id="hero" className="scroll-target relative pt-10 sm:pt-14">
@@ -90,7 +115,7 @@ function HeroSection() {
 
             <div className="space-y-5">
               <h1 className="max-w-[13ch] font-display text-[3.2rem] leading-[0.95] tracking-[-0.07em] sm:text-[4.8rem] lg:text-[6.2rem]">
-                {hero.title} <TextHighlight tone="gold">{hero.highlightedText}</TextHighlight>
+                {hero.title} <MagicHighlight tone="gold">{hero.highlightedText}</MagicHighlight>
               </h1>
               <p className="max-w-[36rem] text-lg leading-8 text-muted sm:text-xl">{hero.subtitle}</p>
             </div>
@@ -102,10 +127,13 @@ function HeroSection() {
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-2">
-              <p className="text-[11px] uppercase tracking-[0.24em] text-muted">Witness circles</p>
+              <p className="text-[11px] uppercase tracking-[0.24em] text-muted">Already joined</p>
               <div className="flex items-center gap-4">
-                <AvatarCircles items={[{ initials: "LI" }, { initials: "KA" }, { initials: "AR" }, { initials: "MI" }]} />
-                <p className="max-w-[18rem] text-sm leading-6 text-muted">{hero.note}</p>
+                <AvatarCircles avatarUrls={[...witnessAvatarUrls]} />
+                <p className="max-w-[20rem] text-sm leading-6 text-muted">
+                  <span className="font-semibold text-foreground">{joinedCount}</span> people already joined the waitlist.
+                  Early access invites will go out here first.
+                </p>
               </div>
             </div>
             <SmoothScrollLink href="#feature-scroll" className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
@@ -126,22 +154,30 @@ function HeroSection() {
 
         <Reveal className="relative flex min-h-[36rem] items-center justify-center lg:min-h-[44rem]" delay={80}>
           <div className="absolute inset-x-10 top-0 h-44 rounded-full bg-[radial-gradient(circle,rgba(247,208,113,0.48),transparent_68%)] blur-3xl dark:bg-[radial-gradient(circle,rgba(247,208,113,0.18),transparent_68%)]" />
-          <div className="absolute left-[5%] top-[14%] max-w-[12rem] rotate-[-8deg] rounded-[26px] border border-white/20 bg-panel/80 p-4 shadow-[0_20px_60px_rgba(11,11,14,0.16)]">
+          <div className="absolute left-[5%] top-[14%] max-w-[12rem] rotate-[-8deg] rounded-[26px] border border-border/50 bg-panel/80 p-4 shadow-[0_20px_60px_rgba(11,11,14,0.16)] dark:border-white/20">
             <p className="text-[10px] uppercase tracking-[0.22em] text-muted">Approval energy</p>
             <p className="mt-2 text-sm leading-6 text-foreground">
-              <TextHighlight tone="rose">Pending days feel unresolved.</TextHighlight> Approved days feel earned.
+              <MagicHighlight tone="rose">Pending days feel unresolved.</MagicHighlight> Approved days feel earned.
             </p>
           </div>
-          <div className="absolute right-[4%] top-[8%] hidden rounded-full border border-white/20 bg-panel/78 px-4 py-2 text-sm text-muted shadow-[0_14px_35px_rgba(11,11,14,0.15)] md:block">
+          <div className="absolute right-[4%] top-[8%] hidden rounded-full border border-border/50 bg-panel/78 px-4 py-2 text-sm text-muted shadow-[0_14px_35px_rgba(11,11,14,0.15)] dark:border-white/20 md:block">
             Built for iPhone
           </div>
-          <div className="absolute bottom-[7%] left-0 hidden max-w-[14rem] rounded-[24px] border border-white/20 bg-panel/82 p-4 text-sm leading-6 text-muted shadow-[0_18px_45px_rgba(11,11,14,0.15)] md:block">
+          <div className="absolute bottom-[7%] left-0 hidden max-w-[14rem] rounded-[24px] border border-border/50 bg-panel/82 p-4 text-sm leading-6 text-muted shadow-[0_18px_45px_rgba(11,11,14,0.15)] dark:border-white/20 md:block">
             <span className="font-semibold text-foreground">Social accountability</span> without turning your habit into a performance.
           </div>
-          <div className="relative z-[1] flex items-center justify-center gap-4">
-            <PhoneMockup variant="feed" className="hidden translate-y-12 md:block" />
-            <PhoneMockup variant="home" emphasized className="z-[2]" />
-            <PhoneMockup variant="approval" className="hidden -translate-y-10 lg:block" />
+          <div className="relative z-[1] rounded-[3rem] px-4 py-8">
+            <ShineBorder
+              className="rounded-[3rem]"
+              borderWidth={1}
+              duration={8}
+              shineColor={["rgba(247,208,113,0.85)", "rgba(255,255,255,0.6)", "rgba(187,235,221,0.65)"]}
+            />
+            <div className="flex items-center justify-center gap-4">
+              <PhoneMockup variant="feed" className="hidden translate-y-12 md:block" />
+              <PhoneMockup variant="home" emphasized className="z-[2]" />
+              <PhoneMockup variant="approval" className="hidden -translate-y-10 lg:block" />
+            </div>
           </div>
         </Reveal>
       </Container>
@@ -168,9 +204,8 @@ function FeatureScrollSection() {
       <Container className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="lg:sticky lg:top-28 lg:h-fit">
           <Reveal className="space-y-5">
-            <p className="section-label">Feature scroll section</p>
             <h2 className="section-title max-w-[12ch]">
-              The loop feels better when the <TextHighlight tone="mint">friction is visible.</TextHighlight>
+              The loop feels better when the <MagicHighlight tone="mint">friction is visible.</MagicHighlight>
             </h2>
             <p className="max-w-[32rem] text-lg leading-8 text-muted">
               Witness is intentionally built around a sequence. You do not tap once and pretend the day is settled. You move through a ritual.
@@ -185,19 +220,19 @@ function FeatureScrollSection() {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="space-y-4">
                     <div className="flex items-center gap-3">
-                      <span className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-foreground text-sm font-semibold text-background">
+                      <span className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-border/50 bg-foreground text-sm font-semibold text-background dark:border-white/15">
                         {item.step}
                       </span>
-                      <Badge className="rounded-full border-white/10 bg-white/10 px-3 py-1 text-[10px] tracking-[0.24em] text-white">
+                      <Badge className="rounded-full border-border/50 bg-foreground/8 px-3 py-1 text-[10px] tracking-[0.24em] text-foreground dark:border-white/10 dark:bg-white/10">
                         {item.accent}
                       </Badge>
                     </div>
                     <div>
-                      <h3 className="text-[1.8rem] font-semibold tracking-[-0.05em] text-white">{item.title}</h3>
-                      <p className="mt-3 max-w-[30rem] text-base leading-7 text-white/70">{item.description}</p>
+                      <h3 className="text-[1.8rem] font-semibold tracking-[-0.05em] text-foreground">{item.title}</h3>
+                      <p className="mt-3 max-w-[30rem] text-base leading-7 text-muted">{item.description}</p>
                     </div>
                   </div>
-                  <ChevronRight className="mt-1 hidden h-6 w-6 text-white/45 sm:block" />
+                  <ChevronRight className="mt-1 hidden h-6 w-6 text-muted sm:block" />
                 </div>
               </div>
             </Reveal>
@@ -214,9 +249,8 @@ function BentoGridSection() {
       <Container className="space-y-8">
         <Reveal className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-4">
-            <p className="section-label">Bento grid section</p>
             <h2 className="section-title max-w-[12ch]">
-              Tiny surfaces, <TextHighlight tone="gold">strong memory.</TextHighlight>
+              Tiny surfaces, <MagicHighlight tone="gold">strong memory.</MagicHighlight>
             </h2>
           </div>
           <p className="max-w-[33rem] text-base leading-7 text-muted">
@@ -225,19 +259,18 @@ function BentoGridSection() {
         </Reveal>
 
         <div className="grid gap-4 lg:grid-cols-[1.05fr_0.95fr]">
-          <Reveal className="glass-panel relative overflow-hidden rounded-[34px] p-6">
+          <Reveal className="glass-panel relative overflow-visible rounded-[34px] p-6">
             <div className="absolute right-8 top-8">
-              <AvatarCircles items={[{ initials: "LI" }, { initials: "MI" }, { initials: "AR" }, { initials: "KA" }]} />
+              <AvatarCircles avatarUrls={[...witnessAvatarUrls]} />
             </div>
-            <p className="section-label">iPhone device mockup</p>
             <h3 className="mt-3 max-w-[10ch] text-[2.4rem] font-semibold tracking-[-0.06em] text-foreground">
               The grid shows status before words.
             </h3>
             <p className="mt-4 max-w-[28rem] text-base leading-7 text-muted">
               Approved, pending, self-saved, and rejected states read instantly. The UI gives accountability a visual hierarchy instead of flattening everything into one checkbox.
             </p>
-            <div className="mt-8 flex justify-center">
-              <PhoneMockup variant="profile" emphasized />
+            <div className="relative mt-10 flex min-h-[24rem] items-end justify-center lg:justify-end">
+              <PhoneMockup variant="profile" emphasized className="relative z-[2]" />
             </div>
           </Reveal>
 
@@ -266,7 +299,13 @@ function FeatureHighlightSection() {
   return (
     <section id="feature-highlight" className="scroll-target section-shell">
       <Container>
-        <ShineBorder className="rounded-[40px]">
+        <div className="relative overflow-hidden rounded-[40px] border border-border/70 bg-panel/88 shadow-[0_28px_90px_rgba(11,11,14,0.12)] backdrop-blur-xl">
+          <ShineBorder
+            className="rounded-[40px]"
+            borderWidth={1.5}
+            duration={11}
+            shineColor={["rgba(247,208,113,0.9)", "rgba(255,255,255,0.88)", "rgba(187,235,221,0.8)"]}
+          />
           <div className="grid gap-8 rounded-[40px] p-6 sm:p-8 lg:grid-cols-[0.9fr_1.1fr] lg:p-10">
             <Reveal className="space-y-5">
               <p className="section-label">{content.eyebrow}</p>
@@ -289,7 +328,7 @@ function FeatureHighlightSection() {
               </div>
             </Reveal>
           </div>
-        </ShineBorder>
+        </div>
       </Container>
     </section>
   );
@@ -300,9 +339,8 @@ function BenefitsSection() {
     <section id="benefits" className="scroll-target section-shell">
       <Container className="space-y-8">
         <Reveal className="space-y-4">
-          <p className="section-label">Benefits section</p>
           <h2 className="section-title max-w-[12ch]">
-            A product that changes <TextHighlight tone="rose">behavior</TextHighlight>, not just bookkeeping.
+            A product that changes <MagicHighlight tone="rose">behavior</MagicHighlight>, not just bookkeeping.
           </h2>
         </Reveal>
 
@@ -327,9 +365,8 @@ function FeaturesSection() {
     <section id="features" className="scroll-target section-shell">
       <Container className="space-y-8">
         <Reveal className="space-y-4">
-          <p className="section-label">Features section</p>
           <h2 className="section-title max-w-[14ch]">
-            Built small-screen, <TextHighlight tone="mint">full of micro-interactions.</TextHighlight>
+            Built small-screen, <MagicHighlight tone="mint">full of micro-interactions.</MagicHighlight>
           </h2>
         </Reveal>
 
@@ -355,12 +392,11 @@ function TestimonialsSection() {
       <Container className="space-y-8">
         <Reveal className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-4">
-            <p className="section-label">Testimonials section</p>
             <h2 className="section-title max-w-[11ch]">
-              The product lands because the <TextHighlight tone="gold">approval moment</TextHighlight> is felt.
+              The product lands because the <MagicHighlight tone="gold">approval moment</MagicHighlight> is felt.
             </h2>
           </div>
-          <AvatarCircles items={landingContent.testimonials.map((item) => ({ initials: item.initials }))} />
+          <AvatarCircles avatarUrls={[...witnessAvatarUrls]} />
         </Reveal>
 
         <div className="grid gap-4 lg:grid-cols-2">
@@ -394,9 +430,8 @@ function PricingSection() {
     <section id="pricing" className="scroll-target section-shell">
       <Container className="space-y-8">
         <Reveal className="space-y-4">
-          <p className="section-label">Pricing section</p>
           <h2 className="section-title max-w-[12ch]">
-            Clear tiers. <TextHighlight tone="gold">No fake urgency.</TextHighlight>
+            Clear tiers. <MagicHighlight tone="gold">No fake urgency.</MagicHighlight>
           </h2>
         </Reveal>
 
@@ -442,9 +477,8 @@ function FaqSection() {
     <section id="faq" className="scroll-target section-shell">
       <Container className="grid gap-8 lg:grid-cols-[0.78fr_1.22fr]">
         <Reveal className="space-y-4">
-          <p className="section-label">FAQ section</p>
           <h2 className="section-title max-w-[10ch]">
-            Everything the waitlist should know <TextHighlight tone="rose">before launch.</TextHighlight>
+            Everything the waitlist should know <MagicHighlight tone="rose">before launch.</MagicHighlight>
           </h2>
         </Reveal>
 
@@ -468,12 +502,17 @@ function CtaSection() {
     <section id="cta" className="scroll-target section-shell pb-20">
       <Container>
         <Reveal>
-          <ShineBorder className="rounded-[40px]">
+          <div className="relative overflow-hidden rounded-[40px] border border-border/70 bg-panel/90 shadow-[0_28px_90px_rgba(11,11,14,0.14)] backdrop-blur-xl">
+            <ShineBorder
+              className="rounded-[40px]"
+              borderWidth={1.5}
+              duration={9}
+              shineColor={["rgba(247,208,113,0.95)", "rgba(255,255,255,0.9)", "rgba(187,235,221,0.85)"]}
+            />
             <div className="grid gap-8 rounded-[40px] p-6 sm:p-8 lg:grid-cols-[0.92fr_1.08fr] lg:p-10">
               <div className="space-y-5">
-                <p className="section-label">CTA section</p>
                 <h2 className="section-title max-w-[11ch]">
-                  Join the list before the <TextHighlight tone="gold">first stamp drops.</TextHighlight>
+                  Join the list before the <MagicHighlight tone="gold">first stamp drops.</MagicHighlight>
                 </h2>
                 <p className="max-w-[32rem] text-base leading-8 text-muted">
                   Beta timing, launch notes, and the first App Store release signal go to waitlist members first.
@@ -488,7 +527,7 @@ function CtaSection() {
                 <WaitlistForm compact source="final-cta" />
               </div>
             </div>
-          </ShineBorder>
+          </div>
         </Reveal>
       </Container>
     </section>

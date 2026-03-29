@@ -1,10 +1,11 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ArrowRight, CheckCircle2, CircleAlert, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ConfettiBurst } from "@/components/ui/confetti-burst";
+import { Confetti, type ConfettiRef } from "@/components/ui/confetti";
 import { Input } from "@/components/ui/input";
 import { ShineBorder } from "@/components/ui/shine-border";
 import type { WaitlistFormState } from "@/types";
@@ -18,7 +19,12 @@ export function WaitlistForm({ compact = false, source }: WaitlistFormProps) {
   const [state, setState] = useState<WaitlistFormState>("idle");
   const [message, setMessage] = useState("");
   const [isPending, setIsPending] = useState(false);
-  const [confettiVisible, setConfettiVisible] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+  const confettiRef = useRef<ConfettiRef>(null);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!message || state === "submitting" || state === "idle") {
@@ -38,12 +44,15 @@ export function WaitlistForm({ compact = false, source }: WaitlistFormProps) {
       return;
     }
 
-    setConfettiVisible(true);
-    const timeout = window.setTimeout(() => {
-      setConfettiVisible(false);
-    }, 1400);
-
-    return () => window.clearTimeout(timeout);
+    confettiRef.current?.fire({
+      particleCount: 110,
+      spread: 78,
+      startVelocity: 28,
+      scalar: 0.9,
+      ticks: 180,
+      gravity: 0.88,
+      colors: ["#1A1A18", "#F7D071", "#DFC8A8", "#CDE7DB"],
+    });
   }, [state]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -85,41 +94,48 @@ export function WaitlistForm({ compact = false, source }: WaitlistFormProps) {
     }
   }
 
+  const notification = message ? (
+    <div
+      className={`pointer-events-none fixed right-4 top-4 z-[999] w-[calc(100vw-2rem)] max-w-sm rounded-[24px] border p-4 shadow-[0_24px_80px_rgba(11,11,14,0.18)] backdrop-blur-xl transition-all duration-300 sm:right-6 sm:top-6 ${
+        state === "success"
+          ? "border-border/70 bg-panel/92 text-foreground"
+          : "border-[#c44b4b]/20 bg-[#fff7f6]/92 text-foreground dark:bg-[rgba(100,41,49,0.9)]"
+      }`}
+      role="status"
+      aria-live="polite"
+    >
+      <div className="flex items-start gap-3">
+        <div
+          className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+            state === "success" ? "bg-[#f0ede8] text-foreground" : "bg-[#fde7e4] text-[#9f3838]"
+          }`}
+        >
+          {state === "success" ? <CheckCircle2 className="h-5 w-5" /> : <CircleAlert className="h-5 w-5" />}
+        </div>
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-subtle">
+              {state === "success" ? "You are in" : "Could not save"}
+            </p>
+            {state === "success" ? <Sparkles className="h-3.5 w-3.5 text-muted" /> : null}
+          </div>
+          <p className="mt-1 text-sm leading-6">{message}</p>
+        </div>
+      </div>
+    </div>
+  ) : null;
+
   return (
     <div className="relative">
-      {message ? (
-        <div
-          className={`pointer-events-none fixed right-4 top-4 z-[80] w-[calc(100vw-2rem)] max-w-sm rounded-[24px] border p-4 shadow-[0_24px_80px_rgba(11,11,14,0.18)] backdrop-blur-xl transition-all duration-300 sm:right-6 sm:top-6 ${
-            state === "success"
-              ? "border-border/70 bg-panel/92 text-foreground"
-              : "border-[#c44b4b]/20 bg-[#fff7f6]/92 text-foreground dark:bg-[rgba(100,41,49,0.9)]"
-          }`}
-          role="status"
-          aria-live="polite"
-        >
-          <div className="flex items-start gap-3">
-            <div
-              className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-                state === "success" ? "bg-[#f0ede8] text-foreground" : "bg-[#fde7e4] text-[#9f3838]"
-              }`}
-            >
-              {state === "success" ? <CheckCircle2 className="h-5 w-5" /> : <CircleAlert className="h-5 w-5" />}
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-subtle">
-                  {state === "success" ? "You are in" : "Could not save"}
-                </p>
-                {state === "success" ? <Sparkles className="h-3.5 w-3.5 text-muted" /> : null}
-              </div>
-              <p className="mt-1 text-sm leading-6">{message}</p>
-            </div>
-          </div>
-        </div>
-      ) : null}
+      {isMounted && notification ? createPortal(notification, document.body) : null}
 
-      <ShineBorder>
-        <ConfettiBurst active={confettiVisible} />
+      <div className="relative overflow-hidden rounded-[30px] border border-border/70 bg-panel/88 shadow-[0_24px_80px_rgba(11,11,14,0.12)] backdrop-blur-xl">
+        <ShineBorder
+          borderWidth={1.5}
+          duration={10}
+          shineColor={["rgba(247,208,113,0.95)", "rgba(255,255,255,0.9)", "rgba(187,235,221,0.9)"]}
+        />
+        <Confetti ref={confettiRef} manualstart className="pointer-events-none absolute inset-0 z-20 h-full w-full" />
         <form
           onSubmit={onSubmit}
           className={compact ? "space-y-3 rounded-[30px] p-3" : "space-y-4 rounded-[30px] p-4"}
@@ -161,7 +177,7 @@ export function WaitlistForm({ compact = false, source }: WaitlistFormProps) {
             </p>
           </div>
         </form>
-      </ShineBorder>
+      </div>
     </div>
   );
 }
